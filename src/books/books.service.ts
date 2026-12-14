@@ -8,11 +8,11 @@ import { UpdateBookDto } from './dto/update-book.dto.js';
 @Injectable()
 export class BooksService {
   constructor(@InjectRepository(Book)
-    private readonly repository: Repository&lt;Book&gt;) {}
+    private readonly repository: Repository<Book>) {}
   async create(dto: CreateBookDto) {
     try { return await this.repository.save(this.repository.create(dto)); }
     catch (e) {
-      if (e instanceof QueryFailedError &amp;&amp;
+      if (e instanceof QueryFailedError &&
         (e.driverError as {code?: string}).code === 'ER_DUP_ENTRY')
         throw new ConflictException('ISBN deja utilise');
       throw e;
