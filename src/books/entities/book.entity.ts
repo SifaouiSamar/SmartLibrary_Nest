@@ -4,6 +4,7 @@ export enum BookStatus { AVAILABLE = 'AVAILABLE',
   UNAVAILABLE = 'UNAVAILABLE' }
 @Entity('books')
 export class Book extends TimestampEntity {
+  [x: string]: any;
   @PrimaryGeneratedColumn() id: number;
   @Column({ length: 150 }) title: string;
   @Column({ length: 20, unique: true, update: false }) isbn: string;

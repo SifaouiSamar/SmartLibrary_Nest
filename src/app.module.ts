@@ -4,6 +4,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { BooksModule } from './books/books.module.js';
+import { AuthorsModule } from './authors/authors.module.js';
+import { CategoriesModule } from './categories/categories.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -22,6 +24,8 @@ import { BooksModule } from './books/books.module.js';
       }),
     }),
     BooksModule,
+    AuthorsModule,
+    CategoriesModule,
   ],
   controllers: [AppController], providers: [AppService],
 })
