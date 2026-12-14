@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ConflictException }
   from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, QueryFailedError } from 'typeorm';
+import { Repository, QueryFailedError, Not, IsNull } from 'typeorm';
 import { Book } from './entities/book.entity.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
@@ -32,5 +32,19 @@ export class BooksService {
   }
   async remove(id: number) {
     return this.repository.remove(await this.findOne(id));
+  }
+  async softDelete(id: number) {
+    await this.findOne(id);
+    return this.repository.softDelete(id);
+  }
+  trash() {
+    return this.repository.find({ withDeleted: true,
+      where: { deletedAt: Not(IsNull()) } });
+  }
+  async restore(id: number) {
+    const book = await this.repository.findOne({ where: { id },
+      withDeleted: true });
+    if (!book) throw new NotFoundException();
+    return this.repository.recover(book);
   }
 }

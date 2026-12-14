@@ -13,6 +13,13 @@ export class BooksController {
     return this.booksService.create(dto);
   }
   @Get() findAll() { return this.booksService.findAll(); }
+  @Get('trash') trash() { return this.booksService.trash(); }
+  @Delete(':id/soft') softDelete(@Param('id', ParseIntPipe) id: number) {
+    return this.booksService.softDelete(id);
+  }
+  @Patch(':id/restore') restore(@Param('id', ParseIntPipe) id: number) {
+    return this.booksService.restore(id);
+  }
   @Get(':id') findOne(@Param('id', ParseIntPipe) id: number) {
     return this.booksService.findOne(id);
   }
