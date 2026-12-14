@@ -2,7 +2,7 @@ import { Injectable, NotFoundException, ConflictException }
   from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, QueryFailedError, Not, IsNull, LessThan,
-  MoreThan, Between, Like } from 'typeorm';
+  MoreThan, Between, Like, Brackets } from 'typeorm';
 import { Book } from './entities/book.entity.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
@@ -81,5 +81,24 @@ export class BooksService {
       .take(dto.limit).getManyAndCount();
     return { data, total, page: dto.page, limit: dto.limit,
       totalPages: Math.ceil(total / dto.limit) };
+  }
+
+  // Étape 17 : requêtes avancées
+  statistics() {
+    return this.repository.createQueryBuilder('book')
+      .select('book.year', 'year')
+      .addSelect('COUNT(book.id)', 'total')
+      .addSelect('AVG(book.price)', 'averagePrice')
+      .groupBy('book.year')
+      .having('COUNT(book.id) >= :min', { min: 2 })
+      .getRawMany();
+  }
+  offers() {
+    return this.repository.createQueryBuilder('book')
+      .where('book.stock > :stock', { stock: 0 })
+      .andWhere(new Brackets(qb => {
+        qb.where('book.price < :price', { price: 60 })
+          .orWhere('book.year IN (:...years)', { years: [2020, 2024] });
+      })).getMany();
   }
 }
