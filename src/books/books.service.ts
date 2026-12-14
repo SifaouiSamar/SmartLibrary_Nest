@@ -1,26 +1,36 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException }
+  from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, QueryFailedError } from 'typeorm';
+import { Book } from './entities/book.entity.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
-
 @Injectable()
 export class BooksService {
-  create(createBookDto: CreateBookDto) {
-    return 'This action adds a new book';
+  constructor(@InjectRepository(Book)
+    private readonly repository: Repository&lt;Book&gt;) {}
+  async create(dto: CreateBookDto) {
+    try { return await this.repository.save(this.repository.create(dto)); }
+    catch (e) {
+      if (e instanceof QueryFailedError &amp;&amp;
+        (e.driverError as {code?: string}).code === 'ER_DUP_ENTRY')
+        throw new ConflictException('ISBN deja utilise');
+      throw e;
+    }
   }
-
-  findAll() {
-    return `This action returns all books`;
+  findAll() { return this.repository.find(); }
+  async findOne(id: number) {
+    const book = await this.repository.findOneBy({ id });
+    if (!book) throw new NotFoundException('Livre introuvable');
+    return book;
   }
-
-  findOne(id: number) {
-    return `This action returns a #${id} book`;
+  async update(id: number, dto: UpdateBookDto) {
+    await this.findOne(id);
+    const book = await this.repository.preload({ ...dto, id });
+    if (!book) throw new NotFoundException();
+    return this.repository.save(book);
   }
-
-  update(id: number, updateBookDto: UpdateBookDto) {
-    return `This action updates a #${id} book`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} book`;
+  async remove(id: number) {
+    return this.repository.remove(await this.findOne(id));
   }
 }
