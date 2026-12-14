@@ -19,28 +19,11 @@ export class BooksController {
   @Get('price-less-than-60') priceLessThan60() {
     return this.booksService.priceLessThan60();
   }
-  @Get('price-max-65') priceMax65() {
-    return this.booksService.priceMax65();
-  }
-  @Get('price-more-than-80') priceMoreThan80() {
-    return this.booksService.priceMoreThan80();
-  }
-  @Get('stock-min-5') stockMin5() { return this.booksService.stockMin5(); }
   @Get('price-between-50-100') priceBetween() {
     return this.booksService.priceBetween50And100();
   }
   @Get('title-nest') titleLikeNest() {
     return this.booksService.titleLikeNest();
-  }
-  @Get('years-2020-2024') yearIn() {
-    return this.booksService.yearIn2020Or2024();
-  }
-  @Get('year-not-2020') yearNot2020() {
-    return this.booksService.yearNot2020();
-  }
-  @Get('out-of-stock') outOfStock() { return this.booksService.outOfStock(); }
-  @Get('no-description') noDescription() {
-    return this.booksService.noDescription();
   }
   @Get('count-in-stock') countInStock() {
     return this.booksService.countInStock();
@@ -52,12 +35,6 @@ export class BooksController {
   }
   @Patch(':id/restore') restore(@Param('id', ParseIntPipe) id: number) {
     return this.booksService.restore(id);
-  }
-  @Patch(':id/price') updatePrice(@Param('id', ParseIntPipe) id: number) {
-    return this.booksService.updatePrice(id, 90);
-  }
-  @Delete(':id/direct') deleteDirect(@Param('id', ParseIntPipe) id: number) {
-    return this.booksService.deleteDirect(id);
   }
 
   @Get(':id') findOne(@Param('id', ParseIntPipe) id: number) {

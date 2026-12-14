@@ -2,8 +2,7 @@ import { Injectable, NotFoundException, ConflictException }
   from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, QueryFailedError, Not, IsNull, LessThan,
-  LessThanOrEqual, MoreThan, MoreThanOrEqual, Between, Like, In,
-  Equal } from 'typeorm';
+  MoreThan, Between, Like } from 'typeorm';
 import { Book } from './entities/book.entity.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
@@ -54,32 +53,11 @@ export class BooksService {
   priceLessThan60() {
     return this.repository.findBy({ price: LessThan(60) });
   }
-  priceMax65() {
-    return this.repository.findBy({ price: LessThanOrEqual(65) });
-  }
-  priceMoreThan80() {
-    return this.repository.findBy({ price: MoreThan(80) });
-  }
-  stockMin5() {
-    return this.repository.findBy({ stock: MoreThanOrEqual(5) });
-  }
   priceBetween50And100() {
     return this.repository.findBy({ price: Between(50, 100) });
   }
   titleLikeNest() {
     return this.repository.findBy({ title: Like('%Nest%') });
-  }
-  yearIn2020Or2024() {
-    return this.repository.findBy({ year: In([2020, 2024]) });
-  }
-  yearNot2020() {
-    return this.repository.findBy({ year: Not(2020) });
-  }
-  outOfStock() {
-    return this.repository.findBy({ stock: Equal(0) });
-  }
-  noDescription() {
-    return this.repository.findBy({ description: IsNull() });
   }
   countInStock() {
     return this.repository.count({ where: { stock: MoreThan(0) } });
@@ -90,11 +68,5 @@ export class BooksService {
       where: [{ year: 2020 }, { year: 2024 }],
       order: { price: 'ASC' }, skip: 0, take: 5,
     });
-  }
-  async updatePrice(id: number, price: number) {
-    return this.repository.update(id, { price });
-  }
-  async deleteDirect(id: number) {
-    return this.repository.delete(id);
   }
 }
