@@ -22,7 +22,7 @@ services:
       MYSQL_DATABASE: ${DB_NAME}
       MYSQL_USER: ${DB_USERNAME}
       MYSQL_PASSWORD: ${DB_PASSWORD}
-    ports: ["127.0.0.1:3306:3306"]
+    ports: ["127.0.0.1:3308:3306"]
     volumes: ["db:/var/lib/mysql"]
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
@@ -34,7 +34,7 @@ services:
     image: phpmyadmin:5.2
     environment:
       PMA_HOST: mysql
-    ports: ["127.0.0.1:8080:80"]
+    ports: ["127.0.0.1:8081:80"]
   mailpit:
     image: axllent/mailpit:latest
     ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
