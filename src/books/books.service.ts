@@ -6,6 +6,7 @@ import { Repository, QueryFailedError, Not, IsNull, LessThan,
 import { Book } from './entities/book.entity.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
+import { SearchBookDto } from './dto/search-book.dto.js';
 @Injectable()
 export class BooksService {
   constructor(@InjectRepository(Book)
@@ -68,5 +69,17 @@ export class BooksService {
       where: [{ year: 2020 }, { year: 2024 }],
       order: { price: 'ASC' }, skip: 0, take: 5,
     });
+  }
+
+  // Étape 16 : pagination et filtre
+  async search(dto: SearchBookDto) {
+    const qb = this.repository.createQueryBuilder('book');
+    if (dto.search) qb.where('book.title LIKE :title',
+      { title: `%${dto.search}%` });
+    const [data, total] = await qb.orderBy('book.price', 'ASC')
+      .addOrderBy('book.id', 'ASC').skip((dto.page - 1) * dto.limit)
+      .take(dto.limit).getManyAndCount();
+    return { data, total, page: dto.page, limit: dto.limit,
+      totalPages: Math.ceil(total / dto.limit) };
   }
 }

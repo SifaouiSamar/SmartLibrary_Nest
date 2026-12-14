@@ -1,9 +1,10 @@
 import { Controller, Get, Post, Patch, Delete, Param,
-  Body, ParseIntPipe } from '@nestjs/common';
+  Body, ParseIntPipe, Query, Version } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { BooksService } from './books.service.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
+import { SearchBookDto } from './dto/search-book.dto.js';
 @ApiTags('Books') @Controller('books')
 export class BooksController {
   constructor(private readonly booksService: BooksService) {}
@@ -13,8 +14,14 @@ export class BooksController {
     return this.booksService.create(dto);
   }
   @Get() findAll() { return this.booksService.findAll(); }
+  @Get() @Version('2') findAllV2(@Query() dto: SearchBookDto) {
+    return this.booksService.search(dto);
+  }
 
   // Routes statiques (avant :id)
+  @Get('search') search(@Query() dto: SearchBookDto) {
+    return this.booksService.search(dto);
+  }
   @Get('trash') trash() { return this.booksService.trash(); }
   @Get('price-less-than-60') priceLessThan60() {
     return this.booksService.priceLessThan60();
