@@ -17,6 +17,7 @@ import { AppService } from './app.service.js';
         autoLoadEntities: true,
         synchronize: c.get('DB_SYNC') === 'true',
         retryAttempts: 5, retryDelay: 3000,
+        extra: { allowPublicKeyRetrieval: true },
       }),
     }),
   ],
