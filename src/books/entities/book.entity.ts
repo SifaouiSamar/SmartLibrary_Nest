@@ -1,10 +1,14 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne,
+  JoinColumn, ManyToMany, JoinTable } from 'typeorm';
 import { TimestampEntity } from '../../common/entities/timestamp.entity.js';
+import { Author } from '../../authors/entities/author.entity.js';
+import { Category } from '../../categories/entities/category.entity.js';
+
 export enum BookStatus { AVAILABLE = 'AVAILABLE',
   UNAVAILABLE = 'UNAVAILABLE' }
+
 @Entity('books')
 export class Book extends TimestampEntity {
-  [x: string]: any;
   @PrimaryGeneratedColumn() id: number;
   @Column({ length: 150 }) title: string;
   @Column({ length: 20, unique: true, update: false }) isbn: string;
@@ -15,4 +19,11 @@ export class Book extends TimestampEntity {
   @Column({ type: 'enum', enum: BookStatus,
     default: BookStatus.AVAILABLE }) status: BookStatus;
   @Column({ type: 'varchar', nullable: true }) cover: string | null;
+
+  @ManyToOne(() => Author, a => a.books, {
+    nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'authorId' }) author: Author | null;
+
+  @ManyToMany(() => Category, c => c.books)
+  @JoinTable({ name: 'books_categories' }) categories: Category[];
 }
