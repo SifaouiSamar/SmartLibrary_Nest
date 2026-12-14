@@ -7,13 +7,13 @@ export class LoggingInterceptor implements NestInterceptor {
   intercept(ctx: ExecutionContext, next: CallHandler) {
     const req = ctx.switchToHttp().getRequest();
     const start = Date.now();
-    return next.handle().pipe(finalize(() =&gt;
+    return next.handle().pipe(finalize(() =>
       this.logger.log(`${req.method} ${req.path} ${Date.now()-start}ms`)));
   }
 }
 @Injectable()
 export class ResponseInterceptor implements NestInterceptor {
   intercept(ctx: ExecutionContext, next: CallHandler) {
-    return next.handle().pipe(map(data =&gt; ({ success: true, data })));
+    return next.handle().pipe(map(data => ({ success: true, data })));
   }
 }
