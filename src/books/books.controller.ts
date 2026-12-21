@@ -5,6 +5,8 @@ import { BooksService } from './books.service.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
 import { SearchBookDto } from './dto/search-book.dto.js';
+import { AssignAuthorDto } from './dto/assign-author.dto.js';
+import { AssignCategoriesDto } from './dto/assign-categories.dto.js';
 @ApiTags('Books') @Controller('books')
 export class BooksController {
   constructor(private readonly booksService: BooksService) {}
@@ -36,12 +38,29 @@ export class BooksController {
     return this.booksService.countInStock();
   }
   @Get('selection') selection() { return this.booksService.selection(); }
+  @Get('with-relations') findAllWithRelations() {
+    return this.booksService.findAllWithRelations();
+  }
 
   @Delete(':id/soft') softDelete(@Param('id', ParseIntPipe) id: number) {
     return this.booksService.softDelete(id);
   }
   @Patch(':id/restore') restore(@Param('id', ParseIntPipe) id: number) {
     return this.booksService.restore(id);
+  }
+
+  // Étape 19 : relations
+  @Patch(':id/author') assignAuthor(@Param('id', ParseIntPipe) id: number,
+    @Body() dto: AssignAuthorDto) {
+    return this.booksService.assignAuthor(id, dto.authorId);
+  }
+  @Patch(':id/categories') assignCategories(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: AssignCategoriesDto) {
+    return this.booksService.assignCategories(id, dto.ids);
+  }
+  @Get(':id/details') details(@Param('id', ParseIntPipe) id: number) {
+    return this.booksService.details(id);
   }
 
   @Get(':id') findOne(@Param('id', ParseIntPipe) id: number) {

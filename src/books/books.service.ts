@@ -2,15 +2,21 @@ import { Injectable, NotFoundException, ConflictException }
   from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, QueryFailedError, Not, IsNull, LessThan,
-  MoreThan, Between, Like, Brackets } from 'typeorm';
+  MoreThan, Between, Like, Brackets, In } from 'typeorm';
 import { Book } from './entities/book.entity.js';
+import { Author } from '../authors/entities/author.entity.js';
+import { Category } from '../categories/entities/category.entity.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
 import { SearchBookDto } from './dto/search-book.dto.js';
 @Injectable()
 export class BooksService {
   constructor(@InjectRepository(Book)
-    private readonly repository: Repository<Book>) {}
+    private readonly repository: Repository<Book>,
+    @InjectRepository(Author)
+    private readonly authorRepository: Repository<Author>,
+    @InjectRepository(Category)
+    private readonly categoryRepository: Repository<Category>) {}
   async create(dto: CreateBookDto) {
     try { return await this.repository.save(this.repository.create(dto)); }
     catch (e) {
@@ -100,5 +106,37 @@ export class BooksService {
         qb.where('book.price < :price', { price: 60 })
           .orWhere('book.year IN (:...years)', { years: [2020, 2024] });
       })).getMany();
+  }
+
+  // Étape 19 : relations
+  async assignAuthor(id: number, authorId: number) {
+    const book = await this.findOne(id);
+    const author = await this.authorRepository.findOneBy({ id: authorId });
+    if (!author) throw new NotFoundException('Auteur introuvable');
+    book.author = author;
+    return this.repository.save(book);
+  }
+
+  async assignCategories(id: number, ids: string[]) {
+    const book = await this.findOne(id);
+    const categories = await this.categoryRepository.findBy({ id: In(ids) });
+    if (categories.length !== new Set(ids).size)
+      throw new NotFoundException('Categorie introuvable');
+    book.categories = categories;
+    return this.repository.save(book);
+  }
+
+  async details(id: number) {
+    const book = await this.repository.findOne({ where: { id },
+      relations: { author: true, categories: true } });
+    if (!book) throw new NotFoundException('Livre introuvable');
+    return book;
+  }
+
+  findAllWithRelations() {
+    return this.repository.createQueryBuilder('book')
+      .leftJoinAndSelect('book.author', 'author')
+      .leftJoinAndSelect('book.categories', 'category')
+      .getMany();
   }
 }
