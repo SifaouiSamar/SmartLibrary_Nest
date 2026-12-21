@@ -11,4 +11,11 @@ export class MailService {
       template: 'welcome', context: { name: email },
     });
   }
+
+  reset(email: string, token: string) {
+    return this.mailer.sendMail({
+      to: email, subject: 'Reinitialisation',
+      text: `Token de reinitialisation (15 minutes) : ${token}`,
+    });
+  }
 }
