@@ -1,8 +1,9 @@
 import { Controller, Get, Post, Patch, Delete, Param,
   Body, ParseIntPipe, Query, Version, UseInterceptors, UploadedFile,
-  ParseFilePipe, FileTypeValidator, MaxFileSizeValidator }
+  UploadedFiles, ParseFilePipe, FileTypeValidator, MaxFileSizeValidator,
+  BadRequestException }
   from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { ApiTags, ApiOperation, ApiResponse, ApiConsumes, ApiBody }
   from '@nestjs/swagger';
@@ -45,6 +46,22 @@ export class BooksController {
   @Get('selection') selection() { return this.booksService.selection(); }
   @Get('with-relations') findAllWithRelations() {
     return this.booksService.findAllWithRelations();
+  }
+
+  // Étape 22 : upload multiple (route de test)
+  @Post('uploads')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ schema: { type: 'object', properties: {
+    files: { type: 'array', items: { type: 'string', format: 'binary' } } } } })
+  @UseInterceptors(FilesInterceptor('files', 5, {
+    storage: memoryStorage(), limits: { fileSize: 2 * 1024 * 1024 } }))
+  async uploadMultiple(@UploadedFiles() files: Express.Multer.File[]) {
+    const validator = new FileTypeValidator({ fileType: /image\/(png|jpeg)$/ });
+    if (!files?.length) throw new BadRequestException('Fichiers requis');
+    for (const file of files) {
+      if (!(await validator.isValid(file))) throw new BadRequestException();
+    }
+    return { count: files.length };
   }
 
   // Étape 21 : upload de la couverture
