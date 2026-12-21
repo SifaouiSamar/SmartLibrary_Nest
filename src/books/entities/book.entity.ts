@@ -1,5 +1,6 @@
 import { Entity, Column, PrimaryGeneratedColumn, ManyToOne,
-  JoinColumn, ManyToMany, JoinTable } from 'typeorm';
+  JoinColumn, ManyToMany, JoinTable, BeforeInsert, AfterLoad,
+  BeforeUpdate, AfterUpdate, BeforeRemove, AfterRemove } from 'typeorm';
 import { TimestampEntity } from '../../common/entities/timestamp.entity.js';
 import { Author } from '../../authors/entities/author.entity.js';
 import { Category } from '../../categories/entities/category.entity.js';
@@ -26,4 +27,12 @@ export class Book extends TimestampEntity {
 
   @ManyToMany(() => Category, c => c.books)
   @JoinTable({ name: 'books_categories' }) categories: Category[];
+
+  // Étape 20 : Entity Listeners
+  @BeforeInsert() normalizeTitle() { this.title = this.title.trim(); }
+  @AfterLoad() afterLoad() { console.log('Loaded', this.id); }
+  @BeforeUpdate() beforeUpdate() { console.log('Before update', this.id); }
+  @AfterUpdate() afterUpdate() { console.log('After update', this.id); }
+  @BeforeRemove() beforeRemove() { console.log('Before remove', this.id); }
+  @AfterRemove() afterRemove() { console.log('After remove'); }
 }
