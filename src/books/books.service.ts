@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { Injectable, NotFoundException, ConflictException }
   from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -138,5 +141,15 @@ export class BooksService {
       .leftJoinAndSelect('book.author', 'author')
       .leftJoinAndSelect('book.categories', 'category')
       .getMany();
+  }
+
+  // Étape 21 : upload de la couverture
+  async uploadCover(id: number, file: Express.Multer.File) {
+    const book = await this.findOne(id);
+    const name = randomUUID() + (file.mimetype === 'image/png' ? '.png' : '.jpg');
+    await mkdir('uploads', { recursive: true });
+    await writeFile(join('uploads', name), file.buffer);
+    book.cover = name;
+    return this.repository.save(book);
   }
 }

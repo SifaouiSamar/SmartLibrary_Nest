@@ -1,6 +1,11 @@
 import { Controller, Get, Post, Patch, Delete, Param,
-  Body, ParseIntPipe, Query, Version } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+  Body, ParseIntPipe, Query, Version, UseInterceptors, UploadedFile,
+  ParseFilePipe, FileTypeValidator, MaxFileSizeValidator }
+  from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
+import { ApiTags, ApiOperation, ApiResponse, ApiConsumes, ApiBody }
+  from '@nestjs/swagger';
 import { BooksService } from './books.service.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
@@ -40,6 +45,21 @@ export class BooksController {
   @Get('selection') selection() { return this.booksService.selection(); }
   @Get('with-relations') findAllWithRelations() {
     return this.booksService.findAllWithRelations();
+  }
+
+  // Étape 21 : upload de la couverture
+  @Post(':id/cover')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ schema: { type: 'object', required: ['file'], properties: {
+    file: { type: 'string', format: 'binary' } } } })
+  @UseInterceptors(FileInterceptor('file', {
+    storage: memoryStorage(), limits: { fileSize: 2 * 1024 * 1024 } }))
+  uploadCover(@Param('id', ParseIntPipe) id: number,
+    @UploadedFile(new ParseFilePipe({ validators: [
+      new FileTypeValidator({ fileType: /image\/(png|jpeg)$/ }),
+      new MaxFileSizeValidator({ maxSize: 2 * 1024 * 1024 }),
+    ] })) file: Express.Multer.File) {
+    return this.booksService.uploadCover(id, file);
   }
 
   @Delete(':id/soft') softDelete(@Param('id', ParseIntPipe) id: number) {
